@@ -69,11 +69,10 @@ nonparam-review/
 
 ## 部署到 GitHub Pages
 
-仓库包含 `.github/workflows/pages.yml`：推送到 `main` 分支后，GitHub Actions 会自动把站点部署到 Pages。
+仓库包含 `.github/workflows/pages.yml`，并且已经启用 GitHub Pages（Source 为 **GitHub Actions**）。每次推送到 `main` 都会自动重新部署。
 
-首次部署前，需要在仓库的 **Settings → Pages → Build and deployment** 中把 Source 设为 **GitHub Actions**。之后每次推送到 `main` 都会自动更新站点。
-
-仓库：**https://github.com/yifeipei06/nonparam-review**
+- 在线站点：**https://yifeipei06.github.io/nonparam-review/**
+- 仓库地址：**https://github.com/yifeipei06/nonparam-review**
 
 ## 修改内容
 
