@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+.pnpm-store/
+.vscode/
+.idea/
+_*_tmp/

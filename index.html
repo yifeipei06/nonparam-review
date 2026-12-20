@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173b32">
+  <meta name="description" content="王星《非参数统计（第二版）》第1—8章复习站：方法速查、做题诊断、例题精讲、自测刷题与简答背诵。">
+  <title>非参 · 非参数统计复习站</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23173b32'/%3E%3Cpath d='M14 43h8v9h-8zm14-13h8v22h-8zm14-15h8v37h-8z' fill='%23f3dfb6'/%3E%3Ccircle cx='18' cy='23' r='4' fill='%23d66b45'/%3E%3Ccircle cx='32' cy='14' r='4' fill='%23d66b45'/%3E%3Ccircle cx='46' cy='30' r='4' fill='%23d66b45'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="站点导航">
+      <div class="sidebar-head">
+        <a class="brand" href="#/home" aria-label="非参复习站首页">
+          <span class="brand-mark" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+          <span class="brand-copy">
+            <strong>非参</strong>
+            <small>NONPARAMETRIC LAB</small>
+          </span>
+        </a>
+        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="关闭导航">×</button>
+      </div>
+
+      <div class="sidebar-note">
+        <span class="note-kicker">复习范围</span>
+        <p>王星《非参数统计（第二版）》<br>第 1—8 章 · 8 章 25 法</p>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <a href="#/home" data-nav="home">
+          <span class="nav-glyph">⌂</span><span>学习首页</span>
+        </a>
+        <a href="#/methods" data-nav="methods">
+          <span class="nav-glyph">▤</span><span>方法图谱</span>
+        </a>
+        <a href="#/diagnose" data-nav="diagnose">
+          <span class="nav-glyph">⌕</span><span>做题诊断</span>
+        </a>
+        <a href="#/examples" data-nav="examples">
+          <span class="nav-glyph">✎</span><span>例题精讲</span>
+        </a>
+        <a href="#/quiz" data-nav="quiz">
+          <span class="nav-glyph">◷</span><span>自测刷题</span>
+        </a>
+        <a href="#/short" data-nav="short">
+          <span class="nav-glyph">✦</span><span>简答背诵</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-chapters">
+        <span class="side-label">章节速达</span>
+        <a href="#/methods?chapter=2">第 2 章 · 单样本推断</a>
+        <a href="#/methods?chapter=3">第 3 章 · 两独立样本</a>
+        <a href="#/methods?chapter=4">第 4 章 · 多组位置</a>
+        <a href="#/methods?chapter=5">第 5 章 · 分类数据</a>
+        <a href="#/methods?chapter=6">第 6 章 · 秩相关</a>
+        <a href="#/methods?chapter=7">第 7—8 章 · 密度与回归</a>
+      </div>
+
+      <div class="sidebar-progress">
+        <div class="progress-label">
+          <span>掌握进度</span>
+          <strong id="sideProgressText">0 / 25</strong>
+        </div>
+        <div class="progress-track"><span id="sideProgressBar"></span></div>
+        <p>每看完一个方法，点一下「标记已掌握」。</p>
+      </div>
+    </aside>
+
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-button" id="menuButton" type="button" aria-label="打开导航" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="topbar-title" id="topbarTitle">学习首页</div>
+        </div>
+        <form class="search-box" id="searchForm" role="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="搜索方法、题型或关键词…" aria-label="搜索站内内容" autocomplete="off">
+          <button type="submit">搜索</button>
+        </form>
+        <a class="topbar-cta" href="#/quiz">刷一套自测卷</a>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <div id="app" aria-live="polite"></div>
+      </main>
+
+      <footer class="site-footer">
+        <p>依据王星《非参数统计（第二版）》与课程课件、习题解析整理 · 仅覆盖第 1—8 章</p>
+        <p class="footer-muted">公式由本地 KaTeX 渲染，可离线使用。例题结果为教学演算，正式作答请写出检验统计量与决策过程。</p>
+      </footer>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="backToTop" type="button" aria-label="回到顶部">↑</button>
+
+  <script src="assets/vendor/katex/katex.min.js"></script>
+  <script src="assets/vendor/katex/auto-render.min.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
