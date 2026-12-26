@@ -30,21 +30,27 @@
 
       <div class="sidebar-note">
         <span class="note-kicker">复习范围</span>
-        <p>王星《非参数统计（第二版）》<br>第 1—8 章 · 8 章 25 法</p>
+        <p>王星《非参数统计（第二版）》<br>第 1—8 章 · 8 章 33 法</p>
       </div>
 
       <nav class="side-nav" id="sideNav">
         <a href="#/home" data-nav="home">
           <span class="nav-glyph">⌂</span><span>学习首页</span>
         </a>
+        <a href="#/focus" data-nav="focus">
+          <span class="nav-glyph">★</span><span>老师重点</span>
+        </a>
         <a href="#/methods" data-nav="methods">
-          <span class="nav-glyph">▤</span><span>方法图谱</span>
+          <span class="nav-glyph">▤</span><span>方法笔记</span>
         </a>
         <a href="#/diagnose" data-nav="diagnose">
           <span class="nav-glyph">⌕</span><span>做题诊断</span>
         </a>
         <a href="#/examples" data-nav="examples">
           <span class="nav-glyph">✎</span><span>例题精讲</span>
+        </a>
+        <a href="#/tests" data-nav="tests">
+          <span class="nav-glyph">✓</span><span>课堂测试</span>
         </a>
         <a href="#/quiz" data-nav="quiz">
           <span class="nav-glyph">◷</span><span>自测刷题</span>
@@ -56,18 +62,19 @@
 
       <div class="sidebar-chapters">
         <span class="side-label">章节速达</span>
+        <a href="#/methods?chapter=1">第 1 章 · 概念与秩</a>
         <a href="#/methods?chapter=2">第 2 章 · 单样本推断</a>
         <a href="#/methods?chapter=3">第 3 章 · 两独立样本</a>
         <a href="#/methods?chapter=4">第 4 章 · 多组位置</a>
         <a href="#/methods?chapter=5">第 5 章 · 分类数据</a>
-        <a href="#/methods?chapter=6">第 6 章 · 秩相关</a>
+        <a href="#/methods?chapter=6">第 6 章 · 相关与回归</a>
         <a href="#/methods?chapter=7">第 7—8 章 · 密度与回归</a>
       </div>
 
       <div class="sidebar-progress">
         <div class="progress-label">
           <span>掌握进度</span>
-          <strong id="sideProgressText">0 / 25</strong>
+          <strong id="sideProgressText">0 / 33</strong>
         </div>
         <div class="progress-track"><span id="sideProgressBar"></span></div>
         <p>每看完一个方法，点一下「标记已掌握」。</p>
@@ -108,6 +115,8 @@
   <script src="assets/vendor/katex/katex.min.js"></script>
   <script src="assets/vendor/katex/auto-render.min.js"></script>
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/exam-methods.js"></script>
+  <script src="assets/js/exam-tests.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>

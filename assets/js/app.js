@@ -28,6 +28,7 @@
     quiz: null,
     exampleFilter: 'all',
     methodFilter: 'all',
+    testFilter: 'all',
     searchQuery: ''
   };
 
@@ -135,8 +136,9 @@
         <p class="method-en">${m.subtitle}</p>
         <div class="tag-row">
           ${m.tags.slice(0, 3).map((t) => `<span class="tag">${t}</span>`).join('')}
+          ${m.exam === false ? '<span class="tag exam-off">不考计算</span>' : ''}
         </div>
-        <p class="method-quick">${m.keywords.slice(0, 4).join(' · ')}</p>
+        <p class="method-quick">${m.role || '计算/简答'} · ${m.keywords.slice(0, 3).join(' · ')}</p>
         <span class="card-link">查看判定与步骤 <span aria-hidden="true">→</span></span>
       </a>
     `;
@@ -147,6 +149,7 @@
       <a class="example-card" href="#/example/${q.id}">
         <div class="example-meta">
           <span class="type-badge ${q.type}">${q.type === 'short' ? '10 分题' : '15 分题'}</span>
+          ${q.examEligible === false ? '<span class="type-badge off">拓展·不考数值</span>' : ''}
           <span class="source-label">${q.source}</span>
         </div>
         <h3>${q.title}</h3>
@@ -162,24 +165,24 @@
   /* ------------------------------ 首页 ------------------------------ */
 
   function renderHome() {
-    const featuredIds = ['score-ci', 'wmw-3.1', 'cochran-4.8', 'sign-2.4'];
+    const featuredIds = ['score-ci-ow', 'wmw-3.1', 'cochran-4.8', 'sign-2.4'];
     const featured = featuredIds.map((id) => CALC_BANK.find((q) => q.id === id)).filter(Boolean);
-    const hot = ['wmw', 'kw', 'friedman', 'contingency', 'ci-order', 'sign'];
+    const hot = ['sign', 'wmw', 'kw', 'friedman', 'multiple-comparison', 'median-reg'];
     const hotMethods = hot.map((id) => METHOD_BY_ID[id]).filter(Boolean);
 
     return `
       <section class="hero">
         <div class="hero-copy">
           <span class="eyebrow">王星《非参数统计（第二版）》 · 第 1—8 章</span>
-          <h1>先判方法，<br><em>再写步骤。</em></h1>
-          <p class="hero-lede">把“看到题干不知道用什么方法”变成一套可复用的答题流程：识别结构、匹配方法、套用模板、核对易错点。</p>
+          <h1>按老师重点，<br><em>顺着顺序抄。</em></h1>
+          <p class="hero-lede">按任课教师画的重点顺序整理：先概念，再方法、公式与易错点；计算题只留书后例题与作业题，随机生成类与线性分位回归数值计算单独标注。</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#/diagnose">粘贴题目，开始诊断 <span aria-hidden="true">→</span></a>
-            <a class="btn btn-ghost" href="#/quiz">生成一套自测卷</a>
+            <a class="btn btn-primary" href="#/focus">打开复习重点 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#/tests">看课堂测试解析</a>
           </div>
           <div class="hero-proof">
-            <span><strong>${METHODS.length}</strong> 个核心方法</span>
-            <span><strong>${CALC_BANK.length}</strong> 道精讲例题</span>
+            <span><strong>${METHODS.length}</strong> 个方法/笔记</span>
+            <span><strong>${TEST_BANK.length}</strong> 道课堂测试</span>
             <span><strong>${SHORT_ANSWERS.length}</strong> 个简答必背</span>
           </div>
         </div>
@@ -201,9 +204,21 @@
           </div>
           <div class="hero-panel-note">
             <span>最快入口</span>
-            <a href="#/methods">方法图谱 <span aria-hidden="true">↗</span></a>
+            <a href="#/methods">方法笔记 <span aria-hidden="true">↗</span></a>
           </div>
         </aside>
+      </section>
+
+      <section class="focus-banner">
+        <div>
+          <span class="eyebrow">TEACHER'S ORDER</span>
+          <h2>考试范围已经收紧：按老师顺序复习，别在随机题上耗时间</h2>
+          <p>计算题 2×10 + 4×15，简答 2 题；计算题从书后例题与作业题里抽。线性分位回归数值、Bootstrap 数值、Moses 随机分组不考具体计算。</p>
+        </div>
+        <div class="focus-banner-actions">
+          <a class="btn btn-primary" href="#/focus">重点顺序 + 不考清单 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#/tests">${TEST_BANK.length} 道课堂测试</a>
+        </div>
       </section>
 
       <section class="home-section">
@@ -240,26 +255,15 @@
         <div class="section-intro">
           <div>
             <span class="eyebrow">CHAPTER MAP</span>
-            <h2>按章节找方法</h2>
+            <h2>按章节找笔记</h2>
           </div>
-          <p>第 1 章概念放在简答区；第 2—8 章的方法按“设计 → 目标”排列。</p>
+          <p>第 1 章补齐顺序统计量、分位数、秩与结；第 2—8 章按老师重点顺序排列。</p>
         </div>
         <div class="chapter-grid">
           ${CHAPTERS.map((c) => {
             const count = methodCountByChapter(c.no);
-            if (c.no === 1) {
-              return `
-                <a class="chapter-card chapter-concepts" href="#/short">
-                  <span class="chapter-no">01</span>
-                  <div>
-                    <h3>${c.name}</h3>
-                    <p>${c.desc}</p>
-                    <span class="chapter-foot">进入简答背诵 →</span>
-                  </div>
-                </a>`;
-            }
             return `
-              <a class="chapter-card" href="#/methods?chapter=${c.no}">
+              <a class="chapter-card ${c.no === 1 ? 'chapter-concepts' : ''}" href="#/methods?chapter=${c.no}">
                 <span class="chapter-no">${String(c.no).padStart(2, '0')}</span>
                 <div>
                   <h3>${c.name}</h3>
@@ -315,20 +319,20 @@
     `;
   }
 
-  /* ------------------------------ 方法图谱 ------------------------------ */
+  /* ------------------------------ 方法笔记 ------------------------------ */
 
   function renderMethods(params) {
     const chapterParam = params.get('chapter');
     const chapter = chapterParam && /^\d$/.test(chapterParam) ? Number(chapterParam) : null;
-    const chapters = CHAPTERS.filter((c) => c.no >= 2);
+    const chapters = CHAPTERS;
     let list = METHODS;
     if (chapter) list = list.filter((m) => m.chapter === chapter);
 
     return `
       <header class="page-head">
-        <span class="eyebrow">METHOD ATLAS</span>
-        <h1>方法图谱</h1>
-        <p>${METHODS.length} 个核心方法，按“单样本—两独立—多组—分类—相关—密度与回归”组织。每个方法都按固定模板：判定、原理、步骤、注意、例题。</p>
+        <span class="eyebrow">METHOD NOTES</span>
+        <h1>方法笔记</h1>
+        <p>${METHODS.length} 个方法/笔记，按老师画的重点顺序排列。每个方法仍按固定模板：判定、原理、步骤、注意、例题；不考数值的只保留思想与公式。</p>
       </header>
 
       <div class="filter-bar" role="group" aria-label="按章节筛选方法">
@@ -340,13 +344,7 @@
         `).join('')}
       </div>
 
-      ${chapter === 1 ? `
-        <div class="empty-state">
-          <h2>第 1 章是概念准备</h2>
-          <p>参数与非参数、秩、相对效率等概念，放在“简答背诵”里按考点整理。</p>
-          <a class="btn btn-primary" href="#/short">去背简答 →</a>
-        </div>
-      ` : ['2', '3', '4', '5', '6', '7', '8'].map((no) => {
+      ${[1, 2, 3, 4, 5, 6, 7, 8].map((no) => {
         const group = list.filter((m) => m.chapter === Number(no));
         if (!group.length) return '';
         return `
@@ -364,21 +362,6 @@
           </section>
         `;
       }).join('')}
-
-      ${!chapter ? `
-        <section class="method-group">
-          <div class="group-head">
-            <div>
-              <span class="chapter-label">CONCEPT</span>
-              <h2>第 1 章 · ${chapterName(1)}</h2>
-            </div>
-          </div>
-          <a class="concept-strip" href="#/short">
-            <span>参数 vs 非参数 · 秩统计量 · 相对效率 ARE</span>
-            <strong>进入简答背诵 →</strong>
-          </a>
-        </section>
-      ` : ''}
     `;
   }
 
@@ -395,7 +378,7 @@
     return `
       <article class="method-page">
         <nav class="crumbs" aria-label="面包屑">
-          <a href="#/methods">方法图谱</a><span>/</span>
+          <a href="#/methods">方法笔记</a><span>/</span>
           <a href="#/methods?chapter=${m.chapter}">第 ${m.chapter} 章</a><span>/</span>
           <span>${m.title}</span>
         </nav>
@@ -406,6 +389,8 @@
             <h1>${m.title}</h1>
             <p class="method-subtitle">${m.subtitle}</p>
             <div class="tag-row">
+              <span class="tag role-tag">${m.role || '计算/简答'}</span>
+              ${m.exam === false ? '<span class="tag exam-off">不考数值</span>' : ''}
               ${m.tags.map((t) => `<span class="tag">${t}</span>`).join('')}
             </div>
           </div>
@@ -474,16 +459,21 @@
   /* ------------------------------ 例题 ------------------------------ */
 
   function renderExamples() {
-    const items = CALC_BANK.filter((q) => state.exampleFilter === 'all' || q.type === state.exampleFilter);
+    const examItems = CALC_BANK.filter((q) => q.examEligible !== false);
+    const items = CALC_BANK.filter((q) => {
+      if (state.exampleFilter === 'exam') return q.examEligible !== false;
+      return state.exampleFilter === 'all' || q.type === state.exampleFilter;
+    });
     return `
       <header class="page-head">
         <span class="eyebrow">WORKED EXAMPLES</span>
         <h1>例题精讲</h1>
-        <p>题目来自课程习题、第六周置信区间作业与教材型补例。每道题都写出假设、统计量、临界值/p 值与结论，可直接对照你的书写格式。</p>
+        <p>题目来自课程习题、第六周置信区间作业与教材型补例。标注“不考数值”的是随机生成/计算量过大的拓展题；自测卷只从考试计算题里抽。</p>
       </header>
 
       <div class="filter-bar" role="group" aria-label="按题型筛选例题">
         <button class="filter-chip ${state.exampleFilter === 'all' ? 'active' : ''}" type="button" data-action="example-filter" data-value="all">全部 <span>${CALC_BANK.length}</span></button>
+        <button class="filter-chip ${state.exampleFilter === 'exam' ? 'active' : ''}" type="button" data-action="example-filter" data-value="exam">可考计算 <span>${examItems.length}</span></button>
         <button class="filter-chip ${state.exampleFilter === 'short' ? 'active' : ''}" type="button" data-action="example-filter" data-value="short">10 分题 <span>${CALC_BANK.filter((q) => q.type === 'short').length}</span></button>
         <button class="filter-chip ${state.exampleFilter === 'long' ? 'active' : ''}" type="button" data-action="example-filter" data-value="long">15 分题 <span>${CALC_BANK.filter((q) => q.type === 'long').length}</span></button>
         <button class="filter-chip random-chip" type="button" data-action="random-example">随机翻一题 ↻</button>
@@ -507,6 +497,7 @@
         <header class="example-head">
           <div class="example-meta">
             <span class="type-badge ${q.type}">${q.type === 'short' ? '10 分题' : '15 分题'}</span>
+            ${q.examEligible === false ? '<span class="type-badge off">拓展·不考数值</span>' : ''}
             <span class="source-label">${q.source}</span>
             <span class="source-label">${q.level}</span>
           </div>
@@ -724,8 +715,8 @@
   /* ------------------------------ 自测刷题 ------------------------------ */
 
   function makeQuiz() {
-    const short = shuffle(CALC_BANK.filter((q) => q.type === 'short')).slice(0, 2);
-    const long = shuffle(CALC_BANK.filter((q) => q.type === 'long')).slice(0, 4);
+    const short = shuffle(CALC_BANK.filter((q) => q.type === 'short' && q.examEligible !== false)).slice(0, 2);
+    const long = shuffle(CALC_BANK.filter((q) => q.type === 'long' && q.examEligible !== false)).slice(0, 4);
     const shortQ = shuffle(SHORT_ANSWERS).slice(0, 2);
     return {
       short,
@@ -804,7 +795,7 @@
               <div><span>简答题</span><strong>2 题 · 不计分</strong><small>概念背诵自查，答题后展开要点</small></div>
             </div>
             <button class="btn btn-primary btn-lg" type="button" data-action="quiz-generate">生成一套自测卷 <span aria-hidden="true">→</span></button>
-            <p class="fine-print">题目从 ${CALC_BANK.length} 道精讲例题与 ${SHORT_ANSWERS.length} 个简答中随机抽取；每次生成不重复。计算题可逐题自评，简答只展示背诵要点。</p>
+            <p class="fine-print">计算题从 ${CALC_BANK.filter((q) => q.examEligible !== false).length} 道可考例题与 ${SHORT_ANSWERS.length} 个简答中随机抽取；随机重抽样/不考数值的拓展题不会进入自测卷。计算题可逐题自评，简答只展示背诵要点。</p>
           </section>
           <aside class="quiz-intro-side">
             <div class="aside-note">
@@ -936,6 +927,176 @@
     `;
   }
 
+  /* ------------------------------ 老师重点 ------------------------------ */
+
+  function renderFocus() {
+    const excluded = EXAM_EXCLUDED;
+    const excludedExamples = CALC_BANK.filter((q) => q.examEligible === false);
+    return `
+      <header class="page-head">
+        <span class="eyebrow">TEACHER'S ORDER</span>
+        <h1>老师重点顺序</h1>
+        <p>按任课教师画的顺序整理：第 1 章概念 → 第 2 章单样本 → 第 3 章两样本 → 第 4 章多组 → 第 5 章分类 → 第 6 章相关/回归 → 第 7—8 章密度与回归。开卷时先按这个顺序翻。</p>
+      </header>
+
+      <div class="focus-grid">
+        <section class="focus-card accent">
+          <span class="eyebrow">EXAM STRUCTURE</span>
+          <h2>2×10 + 4×15 + 2 简答</h2>
+          <div class="focus-stats">
+            <div><strong>2</strong><span>道 10 分计算</span></div>
+            <div><strong>4</strong><span>道 15 分计算</span></div>
+            <div><strong>2</strong><span>道简答</span></div>
+          </div>
+          <p>计算题从书后例题和作业题中抽；随机生成类与计算量过大的题不考具体数值。</p>
+        </section>
+        <section class="focus-card">
+          <span class="eyebrow">OPEN-BOOK TEMPLATE</span>
+          <h2>计算题就抄这四行</h2>
+          <ol class="focus-lines">
+            <li><strong>假设：</strong>写 $H_0$、$H_1$，并注明单侧/双侧。</li>
+            <li><strong>统计量：</strong>写公式、符号含义、代入数据。</li>
+            <li><strong>临界值/p 值：</strong>写自由度、临界值或软件 p 值。</li>
+            <li><strong>结论：</strong>拒绝/不拒绝，回到实际问题用一句话回答。</li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="focus-order">
+        <div class="section-intro compact">
+          <div><span class="eyebrow">ORDER</span><h2>按老师顺序过一遍</h2></div>
+          <p>标“不考计算”的只看思想、公式和适用场景；其余优先背步骤。</p>
+        </div>
+        ${CHAPTERS.map((c) => {
+          const group = METHODS.filter((m) => m.chapter === c.no);
+          if (!group.length) return '';
+          return `
+            <div class="focus-chapter">
+              <div class="focus-chapter-head">
+                <span class="chapter-label">CHAPTER ${String(c.no).padStart(2, '0')}</span>
+                <h3>${c.name}</h3>
+              </div>
+              <div class="focus-rows">
+                ${group.map((m) => `
+                  <a class="focus-row ${m.exam === false ? 'off' : ''}" href="#/method/${m.id}">
+                    <span class="focus-no">${String(m.no).padStart(2, '0')}</span>
+                    <span class="focus-row-main">
+                      <strong>${m.title}</strong>
+                      <small>${m.role || '计算/简答'} · ${m.keywords.slice(0, 3).join(' / ')}</small>
+                    </span>
+                    ${m.exam === false ? '<span class="tag exam-off">不考计算</span>' : '<span class="focus-arrow">→</span>'}
+                  </a>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </section>
+
+      <section class="excluded-panel">
+        <div class="section-intro compact">
+          <div><span class="eyebrow">SKIP THE MATH</span><h2>这些不考具体数值</h2></div>
+          <p>只记“是什么、为什么、怎么用”，不要背随机结果。</p>
+        </div>
+        <div class="excluded-grid">
+          ${excluded.map((x) => `
+            <a class="excluded-card" href="#/method/${x.methodId}">
+              <strong>${x.title}</strong>
+              <p>${x.reason}</p>
+            </a>
+          `).join('')}
+        </div>
+        ${excludedExamples.length ? `
+          <div class="excluded-examples">
+            <span>拓展例题（不进自测卷）：</span>
+            ${excludedExamples.map((q) => `<a href="#/example/${q.id}">${q.title}</a>`).join('')}
+          </div>
+        ` : ''}
+      </section>
+
+      <section class="selection-panel">
+        <div class="section-intro compact">
+          <div><span class="eyebrow">QUICK SELECT</span><h2>简答：方法怎么选</h2></div>
+          <a class="text-link" href="#/short">更多简答 →</a>
+        </div>
+        <div class="selection-grid">
+          ${SELECTION_GUIDE.map((g) => `
+            <article class="selection-card">
+              <h3>${g.title}</h3>
+              <p>${g.body}</p>
+            </article>
+          `).join('')}
+        </div>
+        <div class="focus-shortcuts">
+          <a class="btn btn-primary" href="#/tests">看 ${TEST_BANK.length} 道课堂测试解析 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#/short">背简答</a>
+          <a class="btn btn-ghost" href="#/quiz">刷一套自测卷</a>
+        </div>
+      </section>
+    `;
+  }
+
+  /* ------------------------------ 课堂测试 ------------------------------ */
+
+  function testCard(q, index) {
+    const typeLabel = q.type === 'fill' ? '填空' : q.type === 'judge' ? '判断' : '单选';
+    const options = q.options && q.options.length ? `
+      <ol class="test-options">
+        ${q.options.map((o, i) => `<li><span>${String.fromCharCode(65 + i)}</span>${o}</li>`).join('')}
+      </ol>
+    ` : '';
+    return `
+      <details class="test-card" id="test-${q.id}">
+        <summary>
+          <span class="test-no">${String(index).padStart(2, '0')}</span>
+          <span class="test-summary-main">
+            <strong>${q.topic}</strong>
+            <small>${q.source} · 第 ${q.ch} 章</small>
+          </span>
+          <span class="test-type ${q.type}">${typeLabel}</span>
+        </summary>
+        <div class="test-body">
+          <div class="prose test-question">${q.question}</div>
+          ${options}
+          <div class="test-answer">
+            <span>答案</span>
+            <div><strong>${q.answer}</strong>${q.explanation ? `<div class="prose">${q.explanation}</div>` : ''}</div>
+          </div>
+          <div class="tag-row">
+            ${q.methodIds.map((id) => METHOD_BY_ID[id] ? `<a class="tag tag-link" href="#/method/${id}">${METHOD_BY_ID[id].title}</a>` : '').join('')}
+          </div>
+        </div>
+      </details>
+    `;
+  }
+
+  function renderTests(params) {
+    const chapterParam = params.get('chapter');
+    const chapter = chapterParam && /^\d$/.test(chapterParam) ? Number(chapterParam) : null;
+    const list = TEST_BANK.filter((q) => !chapter || q.ch === chapter);
+    let n = 0;
+    return `
+      <header class="page-head">
+        <span class="eyebrow">CLASS TEST REVIEW</span>
+        <h1>课堂测试解析</h1>
+        <p>把这次上传的课堂测试按章节整理：先自己做，再点开看答案和解析。${TEST_BANK.length} 道题覆盖符号检验、游程、顺序统计量、W-M-W、J-T、Friedman、Cochran、分类数据、Kappa、中位数/分位数回归等。</p>
+      </header>
+
+      <div class="filter-bar" role="group" aria-label="按章节筛选测试题">
+        <a class="filter-chip ${!chapter ? 'active' : ''}" href="#/tests">全部 <span>${TEST_BANK.length}</span></a>
+        ${TEST_CHAPTERS.map((no) => `
+          <a class="filter-chip ${chapter === no ? 'active' : ''}" href="#/tests?chapter=${no}">
+            第 ${no} 章 <span>${TEST_BANK.filter((q) => q.ch === no).length}</span>
+          </a>
+        `).join('')}
+      </div>
+
+      <div class="test-list">
+        ${list.map((q) => { n += 1; return testCard(q, n); }).join('')}
+      </div>
+    `;
+  }
+
   /* ------------------------------ 搜索 ------------------------------ */
 
   function renderSearch(params) {
@@ -950,8 +1111,8 @@
         </header>
         <div class="empty-state">
           <h2>还没有关键词</h2>
-          <p>试试上方搜索框，或从方法图谱开始。</p>
-          <a class="btn btn-primary" href="#/methods">打开方法图谱 →</a>
+          <p>试试上方搜索框，或从方法笔记开始。</p>
+          <a class="btn btn-primary" href="#/methods">打开方法笔记 →</a>
         </div>
       `;
     }
@@ -981,19 +1142,20 @@
       x.title, x.source, x.question, x.solution, x.result, x.methodIds.map((id) => METHOD_BY_ID[id]?.title || '').join(' ')
     ].join(' ')));
     const shorts = SHORT_ANSWERS.filter((x) => matches([x.title, x.question, x.points.join(' '), x.memory].join(' ')));
+    const tests = TEST_BANK.filter((x) => matches([x.topic, x.source, x.question, x.answer, x.explanation, (x.options || []).join(' ')].join(' ')));
 
     return `
       <header class="page-head">
         <span class="eyebrow">SEARCH</span>
         <h1>搜索：<span class="search-query">${esc(q)}</span></h1>
-        <p>找到 ${methods.length} 个方法、${examples.length} 道例题、${shorts.length} 条简答。</p>
+        <p>找到 ${methods.length} 个方法、${examples.length} 道例题、${tests.length} 道课堂测试、${shorts.length} 条简答。</p>
       </header>
 
-      ${!methods.length && !examples.length && !shorts.length ? `
+      ${!methods.length && !examples.length && !tests.length && !shorts.length ? `
         <div class="empty-state">
           <h2>没有匹配结果</h2>
-          <p>换一个更短的关键词，或直接去方法图谱按章节找。</p>
-          <a class="btn btn-primary" href="#/methods">打开方法图谱 →</a>
+          <p>换一个更短的关键词，或直接去方法笔记按章节找。</p>
+          <a class="btn btn-primary" href="#/methods">打开方法笔记 →</a>
         </div>
       ` : ''}
 
@@ -1008,6 +1170,20 @@
         <section class="search-section">
           <div class="section-intro compact"><div><span class="eyebrow">EXAMPLES</span><h2>例题</h2></div></div>
           <div class="example-grid">${examples.map(exampleCard).join('')}</div>
+        </section>
+      ` : ''}
+
+      ${tests.length ? `
+        <section class="search-section">
+          <div class="section-intro compact"><div><span class="eyebrow">CLASS TESTS</span><h2>课堂测试</h2></div></div>
+          <div class="search-short-list">
+            ${tests.slice(0, 12).map((x) => `
+              <a href="#/tests" class="search-short-item">
+                <strong>${x.topic}</strong>
+                <span>${x.source} · 第 ${x.ch} 章</span>
+              </a>
+            `).join('')}
+          </div>
         </section>
       ` : ''}
 
@@ -1046,8 +1222,12 @@
 
     if (path === '/home' || path === '/') {
       html = renderHome(); title = '学习首页';
+    } else if (path === '/focus') {
+      html = renderFocus(); title = '老师重点';
+    } else if (path === '/tests') {
+      html = renderTests(params); title = '课堂测试';
     } else if (path === '/methods') {
-      html = renderMethods(params); title = '方法图谱';
+      html = renderMethods(params); title = '方法笔记';
     } else if (path.startsWith('/method/')) {
       const id = decodeURIComponent(path.slice('/method/'.length));
       html = renderMethod(id); title = METHOD_BY_ID[id]?.title || '方法详情';
@@ -1088,6 +1268,8 @@
   function updateNav(path) {
     let active = '';
     if (path === '/home' || path === '/') active = 'home';
+    else if (path === '/focus') active = 'focus';
+    else if (path === '/tests') active = 'tests';
     else if (path === '/methods' || path.startsWith('/method/') || path.startsWith('/methods?')) active = 'methods';
     else if (path === '/diagnose') active = 'diagnose';
     else if (path === '/examples' || path.startsWith('/example/')) active = 'examples';
